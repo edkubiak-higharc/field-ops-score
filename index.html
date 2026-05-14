@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Ops Score — Higharc</title>
+  <style>
+    :root {
+      --green: #4DD689;
+      --dirt-strong: #222222;
+      --dirt: #362F2F;
+      --dirt-light: #736968;
+      --gray: #989697;
+      --gray-light: #F2F1F1;
+      --white: #FFFFFF;
+      --font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--gray-light);
+      color: var(--dirt-strong);
+      line-height: 1.5;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--dirt-strong);
+      color: var(--white);
+      padding: 40px 48px 44px;
+    }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo span {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .header-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      max-width: 640px;
+    }
+
+    .highlight {
+      background: var(--green);
+      color: var(--white);
+      padding: 0 0.1em;
+      border-radius: 0;
+      display: inline;
+      line-height: 1.1;
+    }
+
+    header p {
+      font-size: 15px;
+      color: var(--gray);
+      max-width: 580px;
+      line-height: 1.6;
+    }
+
+    /* ── SCORE LEGEND ── */
+    .legend-bar {
+      background: var(--dirt);
+      padding: 20px 48px;
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .legend-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 4px;
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── SECTION CARDS ── */
+    .section-card {
+      background: var(--white);
+      margin-bottom: 24px;
+      border-top: 3px solid var(--gray-light);
+    }
+
+    .section-card.accent-top {
+      border-top-color: var(--green);
+    }
+
+    .section-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--gray-light);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .section-number {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--green);
+      background: rgba(77, 214, 137, 0.10);
+      padding: 4px 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--dirt-strong);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--dirt-light);
+      line-height: 1.5;
+    }
+
+    .section-body {
+      padding: 24px 28px;
+    }
+
+    /* ── QUESTIONS ── */
+    .question {
+      margin-bottom: 28px;
+    }
+
+    .question:last-child {
+      margin-bottom: 0;
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .question-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dirt-strong);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    label .sublabel {
+      font-weight: 400;
+      color: var(--dirt-light);
+      display: block;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #E0DFDF;
+      background: var(--white);
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--dirt-strong);
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--green);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23736968' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    .input-prefix {
+      position: relative;
+    }
+
+    .input-prefix span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--gray);
+      pointer-events: none;
+    }
+
+    .input-prefix input {
+      padding-left: 24px;
+    }
+
+    .input-suffix {
+      position: relative;
+    }
+
+    .input-suffix span {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--gray);
+      pointer-events: none;
+      font-family: var(--mono);
+    }
+
+    .input-suffix input {
+      padding-right: 48px;
+    }
+
+    /* ── RATE HINT ── */
+    .rate-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--gray);
+      font-family: var(--mono);
+    }
+
+    /* ── SUBMIT ── */
+    .submit-area {
+      text-align: center;
+      margin: 36px 0 0;
+    }
+
+    button.calculate-btn {
+      background: var(--green);
+      color: var(--white);
+      border: none;
+      padding: 16px 48px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button.calculate-btn:hover {
+      background: #3bc475;
+      transform: translateY(-1px);
+    }
+
+    button.calculate-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ── RESULTS ── */
+    #results {
+      display: none;
+    }
+
+    #results.visible {
+      display: block;
+    }
+
+    .results-card {
+      background: var(--dirt-strong);
+      color: var(--white);
+      padding: 40px 40px 36px;
+      margin-bottom: 24px;
+    }
+
+    .results-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 24px;
+    }
+
+    .score-display {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .score-number {
+      font-family: var(--mono);
+      font-size: 88px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--green);
+      letter-spacing: -0.03em;
+    }
+
+    .score-label-block {
+      padding-bottom: 10px;
+    }
+
+    .score-label-top {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .score-label-sub {
+      font-size: 13px;
+      color: var(--gray);
+      font-family: var(--mono);
+    }
+
+    /* Score bar */
+    .score-bar-wrap {
+      width: 100%;
+      background: rgba(255,255,255,0.12);
+      height: 6px;
+      margin-bottom: 8px;
+    }
+
+    .score-bar-fill {
+      height: 6px;
+      background: var(--green);
+      transition: width 0.8s ease;
+    }
+
+    .score-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--gray);
+      letter-spacing: 0.08em;
+    }
+
+    .score-verdict {
+      background: rgba(255,255,255,0.07);
+      border-left: 3px solid var(--green);
+      padding: 14px 18px;
+      margin-top: 24px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--gray-light);
+    }
+
+    .score-verdict strong {
+      color: var(--white);
+    }
+
+    /* ── SAVINGS TABLE ── */
+    .savings-card {
+      background: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .savings-header {
+      background: var(--gray-light);
+      padding: 18px 28px;
+      border-bottom: 1px solid #E0DFDF;
+    }
+
+    .savings-header-eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dirt-light);
+      margin-bottom: 4px;
+    }
+
+    .savings-header h3 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dirt-light);
+      padding: 12px 28px;
+      text-align: left;
+      background: var(--gray-light);
+      border-bottom: 1px solid #E0DFDF;
+    }
+
+    td {
+      padding: 14px 28px;
+      font-size: 14px;
+      border-bottom: 1px solid #F0EFEF;
+      vertical-align: top;
+    }
+
+    tr:last-of-type td {
+      border-bottom: none;
+    }
+
+    .td-category {
+      font-weight: 600;
+      color: var(--dirt-strong);
+    }
+
+    .td-current {
+      color: var(--dirt-light);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .td-savings {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+      text-align: right;
+    }
+
+    .td-savings.zero {
+      color: var(--gray);
+    }
+
+    .total-row td {
+      background: var(--dirt-strong);
+      color: var(--white);
+      border-bottom: none;
+      font-weight: 700;
+    }
+
+    .total-row .td-category {
+      color: var(--white);
+      font-size: 15px;
+    }
+
+    .total-row .td-savings {
+      font-size: 20px;
+      color: var(--green);
+    }
+
+    /* Annual impact callout */
+    .annual-callout {
+      background: var(--green);
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .annual-callout-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.6);
+      margin-bottom: 4px;
+    }
+
+    .annual-callout-value {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+
+    .annual-callout-note {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      max-width: 300px;
+      line-height: 1.4;
+    }
+
+    /* ── SUB-SCORES ── */
+    .sub-scores-card {
+      background: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .sub-score-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 28px;
+      border-bottom: 1px solid #F0EFEF;
+      gap: 16px;
+    }
+
+    .sub-score-row:last-child {
+      border-bottom: none;
+    }
+
+    .sub-score-label {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sub-score-bar-wrap {
+      flex: 2;
+      background: var(--gray-light);
+      height: 6px;
+    }
+
+    .sub-score-bar {
+      height: 6px;
+      background: var(--green);
+      transition: width 0.6s ease;
+    }
+
+    .sub-score-pct {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      width: 42px;
+      text-align: right;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dirt-strong);
+      color: var(--gray);
+      padding: 24px 48px;
+      font-family: var(--mono);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer .footer-logo {
+      color: var(--white);
+    }
+
+    footer .footer-logo span {
+      color: var(--green);
+    }
+
+    /* ── UTILS ── */
+    @media (max-width: 620px) {
+      header { padding: 28px 20px 32px; }
+      header h1 { font-size: 26px; }
+      .legend-bar { padding: 16px 20px; }
+      main { padding: 24px 12px 60px; }
+      .section-header { padding: 18px 18px 14px; }
+      .section-body { padding: 18px 18px; }
+      .question-row, .question-row-3 { grid-template-columns: 1fr; }
+      .results-card { padding: 28px 20px; }
+      .score-number { font-size: 64px; }
+      th, td { padding: 12px 16px; }
+      footer { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">higharc<span>.</span></div>
+  <div class="header-eyebrow">Assessment Tool</div>
+  <h1>Field Ops Score<br><span class="highlight">Benchmark Survey</span></h1>
+  <p style="margin-top:14px;">Answer 17 questions about your current operations. We'll calculate your Field Ops Score and estimate your potential savings per home based on typical homebuilder benchmarks.</p>
+</header>
+
+<!-- ── SCORE LEGEND ── -->
+<div class="legend-bar">
+  <div>
+    <div class="legend-label">Score guide</div>
+    <div class="legend-items">
+      <div class="legend-item"><div class="legend-dot" style="background:#D95F5F"></div>0–39 · High friction</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E8A838"></div>40–64 · Moderate friction</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4DD689"></div>65–100 · Well optimized</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FORM ── -->
+<main>
+<form id="surveyForm" novalidate>
+
+  <!-- SECTION 0: Company Profile -->
+  <div class="section-card accent-top">
+    <div class="section-header">
+      <div class="section-number">00</div>
+      <div>
+        <div class="section-title">Company Profile</div>
+        <div class="section-desc">Basic info to contextualize your score and calculate annual operational impact.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row-3">
+        <div class="question">
+          <label>Builder / Company Name <span class="sublabel">For reporting purposes</span></label>
+          <input type="text" id="q_company" placeholder="e.g. Acme Homes" />
+        </div>
+        <div class="question">
+          <label>Annual Homes Closed <span class="sublabel">Homes started or closed per year</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_annual_homes" min="1" placeholder="200" />
+            <span>homes</span>
+          </div>
+        </div>
+        <div class="question">
+          <label>Daily Land Carry Cost <span class="sublabel">Per home, per day (interest + taxes)</span></label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="q_carry_cost" min="0" placeholder="20" />
+          </div>
+          <div class="rate-hint">Typical benchmark: $20/day</div>
+        </div>
+      </div>
+      <div class="question-row" style="margin-top:20px;">
+        <div class="question">
+          <label>Construction Manager Hourly Rate <span class="sublabel">Fully loaded cost (salary + benefits)</span></label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="q_cm_rate" min="0" placeholder="50" />
+          </div>
+          <div class="rate-hint">Typical benchmark: $50/hr</div>
+        </div>
+        <div class="question">
+          <label>Number of Plan Types / Models <span class="sublabel">Distinct floor plans in your library</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_plan_types" min="1" placeholder="10" />
+            <span>plans</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: Plan Production -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <div>
+        <div class="section-title">Plan Production</div>
+        <div class="section-desc">Time and effort required to produce a lot-specific plan set from request to permit-ready.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row">
+        <div class="question">
+          <label>Hours to produce one lot-specific plan set <span class="sublabel">Drafter/designer labor hours per home</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_draft_hours" min="0" step="0.5" placeholder="4" />
+            <span>hrs</span>
+          </div>
+          <div class="rate-hint">Typical current state: ~4 hrs</div>
+        </div>
+        <div class="question">
+          <label>Days from plan request to permit-ready <span class="sublabel">Calendar days, drafting cycle total</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_draft_days" min="0" placeholder="10" />
+            <span>days</span>
+          </div>
+          <div class="rate-hint">Typical current state: ~10 days</div>
+        </div>
+      </div>
+      <div class="question">
+        <label>How are lot-specific plans currently produced? <span class="sublabel">Primary method used today</span></label>
+        <select id="q_plan_method">
+          <option value="">— Select —</option>
+          <option value="manual">Fully manual (CAD from scratch each lot)</option>
+          <option value="semi">Semi-manual (base template + manual edits)</option>
+          <option value="mostly_auto">Mostly automated (some manual adjustments)</option>
+          <option value="auto">Fully automated</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Plan Complexity & Printing -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <div>
+        <div class="section-title">Plan Complexity &amp; Printing</div>
+        <div class="section-desc">Size and reproduction cost of lot-specific plan sets distributed to field teams.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row-3">
+        <div class="question">
+          <label>Pages per lot-specific plan set <span class="sublabel">Average page count per home</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_plan_pages" min="1" placeholder="13" />
+            <span>pgs</span>
+          </div>
+          <div class="rate-hint">Typical current state: 12–15 pages</div>
+        </div>
+        <div class="question">
+          <label>Plan sets printed per home <span class="sublabel">Total copies distributed per start</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_print_sets" min="0" placeholder="6" />
+            <span>sets</span>
+          </div>
+          <div class="rate-hint">Typical current state: 6+ sets</div>
+        </div>
+        <div class="question">
+          <label>Cost per printed page <span class="sublabel">Including large-format / reprographics</span></label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="q_print_cost" min="0" step="0.05" placeholder="1.50" />
+          </div>
+          <div class="rate-hint">Typical range: $1.00–$2.50</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Permit Cycle -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <div>
+        <div class="section-title">Permit Cycle</div>
+        <div class="section-desc">Time from permit submission to approval, and any plan-related resubmissions.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row">
+        <div class="question">
+          <label>Current permit review cycle time <span class="sublabel">Calendar days, submission to approval</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_permit_days" min="0" placeholder="20" />
+            <span>days</span>
+          </div>
+          <div class="rate-hint">Typical current state: ~20 days</div>
+        </div>
+        <div class="question">
+          <label>Plan-related permit resubmissions per home <span class="sublabel">Average number of correction cycles</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_resubmissions" min="0" step="0.5" placeholder="1" />
+            <span>avg</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: Field Communication -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <div>
+        <div class="section-title">Field Communication</div>
+        <div class="section-desc">Frequency of plan-related clarification calls and return trips by construction managers.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row">
+        <div class="question">
+          <label>CM return trips per home (plan-related) <span class="sublabel">Trips back to site to resolve plan questions</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_return_trips" min="0" placeholder="10" />
+            <span>trips</span>
+          </div>
+          <div class="rate-hint">Typical current state: ~10 trips/home</div>
+        </div>
+        <div class="question">
+          <label>Hours per clarification trip <span class="sublabel">Total CM time including drive + site time</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_trip_hours" min="0" step="0.5" placeholder="1" />
+            <span>hrs</span>
+          </div>
+          <div class="rate-hint">Typical benchmark: 1 hr per trip</div>
+        </div>
+      </div>
+      <div class="question">
+        <label>How are plan redlines and revisions managed today? <span class="sublabel">Primary collaboration method</span></label>
+        <select id="q_redline_method">
+          <option value="">— Select —</option>
+          <option value="email">Email threads with markups</option>
+          <option value="paper">Paper redlines on printed sets</option>
+          <option value="mixed">Mix of email and paper</option>
+          <option value="digital">Digital collaboration tool (Bluebeam, etc.)</option>
+          <option value="realtime">Real-time cloud-based platform</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: Construction Quality -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <div>
+        <div class="section-title">Construction Quality &amp; Schedule</div>
+        <div class="section-desc">Plan-related errors, schedule slippage, and rework costs in the field.</div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="question-row">
+        <div class="question">
+          <label>Construction schedule slippage per home <span class="sublabel">Days lost due to plan-related issues</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_slippage" min="0" placeholder="5" />
+            <span>days</span>
+          </div>
+          <div class="rate-hint">Typical current state: ~5 days/home</div>
+        </div>
+        <div class="question">
+          <label>Failed inspections per 10 homes <span class="sublabel">Failures attributable to plan errors</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_failed_inspect" min="0" step="0.5" placeholder="2" />
+            <span>per 10</span>
+          </div>
+        </div>
+      </div>
+      <div class="question-row" style="margin-top:20px;">
+        <div class="question">
+          <label>Foundation or structural errors per 10 homes <span class="sublabel">Occurrences tied to plan inaccuracies</span></label>
+          <div class="input-suffix">
+            <input type="number" id="q_found_errors" min="0" step="0.5" placeholder="2" />
+            <span>per 10</span>
+          </div>
+          <div class="rate-hint">Typical current state: frequent occurrence</div>
+        </div>
+        <div class="question">
+          <label>Average cost per construction error <span class="sublabel">Direct + indirect cost per occurrence</span></label>
+          <div class="input-prefix">
+            <span>$</span>
+            <input type="number" id="q_error_cost" min="0" placeholder="5000" />
+          </div>
+          <div class="rate-hint">Typical benchmark: $5,000+/error</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-area">
+    <button type="button" class="calculate-btn" onclick="calculateScore()">Calculate My Field Ops Score →</button>
+  </div>
+
+</form>
+
+<!-- ── RESULTS ── -->
+<div id="results">
+
+  <!-- Score card -->
+  <div class="results-card" style="margin-top:40px;">
+    <div class="results-eyebrow">Your Field Ops Score</div>
+    <div class="score-display">
+      <div class="score-number" id="res_score">—</div>
+      <div class="score-label-block">
+        <div class="score-label-top" id="res_verdict_title">—</div>
+        <div class="score-label-sub" id="res_company_display">—</div>
+      </div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-fill" id="res_bar" style="width:0%"></div>
+    </div>
+    <div class="score-bar-labels">
+      <span>0 · High friction</span>
+      <span>50</span>
+      <span>100 · Optimized</span>
+    </div>
+    <div class="score-verdict" id="res_verdict_body"></div>
+  </div>
+
+  <!-- Sub-scores card -->
+  <div class="sub-scores-card">
+    <div class="savings-header">
+      <div class="savings-header-eyebrow">Score Breakdown</div>
+      <h3>Performance by Category</h3>
+    </div>
+    <div id="sub_scores_body"></div>
+  </div>
+
+  <!-- Savings table -->
+  <div class="savings-card">
+    <div class="savings-header">
+      <div class="savings-header-eyebrow">Estimated Opportunity</div>
+      <h3>Potential Savings per Home</h3>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38%">Category</th>
+          <th style="width:38%">Your Current State</th>
+          <th style="width:24%; text-align:right">Savings / Home</th>
+        </tr>
+      </thead>
+      <tbody id="savings_tbody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td class="td-category">Estimated Total Per Home</td>
+          <td></td>
+          <td class="td-savings" id="res_total_savings">$0</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="annual-callout">
+      <div>
+        <div class="annual-callout-label">Estimated Annual Operational Impact</div>
+        <div class="annual-callout-value" id="res_annual_impact">$0</div>
+      </div>
+      <div class="annual-callout-note" id="res_annual_note"></div>
+    </div>
+  </div>
+
+  <!-- Reset + Download -->
+  <div class="submit-area" style="margin-top:0; display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+    <button type="button" class="calculate-btn" style="background:var(--dirt); font-size:13px; padding:12px 32px;" onclick="resetForm()">← Adjust Inputs</button>
+    <button type="button" class="calculate-btn" style="background:var(--green); font-size:13px; padding:12px 32px; display:flex; align-items:center; gap:8px;" onclick="downloadReport()" id="download-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download PDF Report
+    </button>
+  </div>
+
+</div><!-- /results -->
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">higharc<span>.</span></div>
+  <div>Field Ops Score Benchmark Survey · © 2025 Higharc. All rights reserved.</div>
+</footer>
+
+<script>
+  function clamp(val, min, max) {
+    return Math.min(Math.max(val, min), max);
+  }
+
+  function scoreMetric(value, best, worst) {
+    if (value === null || isNaN(value)) return 50;
+    const range = worst - best;
+    if (range === 0) return 100;
+    const raw = ((worst - value) / range) * 100;
+    return clamp(raw, 0, 100);
+  }
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return '$' + Math.round(n / 1000) + 'K';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function fmtNum(n) {
+    return Math.round(n).toLocaleString();
+  }
+
+  function getVal(id, fallback) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? fallback : v;
+  }
+
+  function getStr(id) {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function calculateScore() {
+    // ── READ INPUTS ──
+    const company      = getStr('q_company') || 'Your Company';
+    const annualHomes  = getVal('q_annual_homes', 200);
+    const carryCost    = getVal('q_carry_cost', 20);    // updated benchmark: $20/day
+    const cmRate       = getVal('q_cm_rate', 50);
+
+    const draftHours   = getVal('q_draft_hours', 4);    // updated benchmark: 4 hrs
+    const draftDays    = getVal('q_draft_days', 10);
+
+    const planPages    = getVal('q_plan_pages', 13);
+    const printSets    = getVal('q_print_sets', 6);
+    const printCost    = getVal('q_print_cost', 1.50);
+
+    const permitDays   = getVal('q_permit_days', 20);   // updated benchmark: 20 days
+    const resubmit     = getVal('q_resubmissions', 1);
+
+    const returnTrips  = getVal('q_return_trips', 10);
+    const tripHours    = getVal('q_trip_hours', 1);
+
+    const slippage     = getVal('q_slippage', 5);
+    const failedInsp   = getVal('q_failed_inspect', 2);
+    const foundErrors  = getVal('q_found_errors', 2);
+    const errorCost    = getVal('q_error_cost', 5000);
+
+    // ── SUB-SCORES (0–100 per category) ──
+    const s_drafting  = scoreMetric(draftHours, 1, 12);           // best=1hr, worst=12hrs
+    const s_draftDays = scoreMetric(draftDays, 2, 20);            // best=2d, worst=20d
+    const s_printing  = scoreMetric(planPages * printSets, 20, 90);
+    const s_permit    = scoreMetric(permitDays, 10, 45);           // updated: best=10d, worst=45d
+    const s_trips     = scoreMetric(returnTrips, 0, 15);
+    const s_slippage  = scoreMetric(slippage, 0, 10);
+    const s_errors    = scoreMetric(foundErrors, 0, 5);
+
+    // Weights (proportional to dollar impact)
+    const weights = {
+      drafting:  0.12,
+      draftDays: 0.08,
+      printing:  0.08,
+      permit:    0.14,
+      trips:     0.28,
+      slippage:  0.22,
+      errors:    0.08,
+    };
+
+    const composite = (
+      s_drafting  * weights.drafting +
+      s_draftDays * weights.draftDays +
+      s_printing  * weights.printing +
+      s_permit    * weights.permit +
+      s_trips     * weights.trips +
+      s_slippage  * weights.slippage +
+      s_errors    * weights.errors
+    );
+
+    const finalScore = Math.round(clamp(composite, 0, 100));
+
+    // ── SAVINGS CALC ──
+    // 1. Drafting Capacity: (hours - 1) × cm_rate  (benchmark = 1 hr with Higharc)
+    const savDraftCap = Math.max(0, (draftHours - 1)) * cmRate;
+
+    // 2. Drafting Cycle: (days - 5) × carry_cost
+    const savDraftCycle = Math.max(0, (draftDays - 5)) * carryCost;
+
+    // 3. Permit cycle: days × carry_cost (permit savings from cleaner plans, ~10 days)
+    const permitSavingsDays = Math.max(0, permitDays - 10);
+    const savPermit = permitSavingsDays * carryCost;
+
+    // 4. Printing: current vs. benchmark (10 pages × 3 sets)
+    const currentPrintCost = planPages * printSets * printCost;
+    const benchmarkPrintCost = 10 * 3 * printCost;
+    const savPrinting = Math.max(0, currentPrintCost - benchmarkPrintCost);
+
+    // 5. Return trips: trips × hours × cm_rate
+    const savTrips = returnTrips * tripHours * cmRate;
+
+    // 6. Construction slippage: days × carry_cost
+    const slippageRate = Math.max(carryCost, 20);
+    const savSlippage = slippage * slippageRate;
+
+    // 7. Foundation / construction errors
+    const savErrors = (foundErrors / 10) * errorCost;
+
+    const totalPerHome = savDraftCap + savDraftCycle + savPermit + savPrinting + savTrips + savSlippage + savErrors;
+    const annualImpact = totalPerHome * annualHomes;
+
+    // ── VERDICT ──
+    let verdictTitle, verdictBody, barColor;
+    if (finalScore >= 65) {
+      verdictTitle = 'Well Optimized';
+      verdictBody = `<strong>${company}</strong> is operating with above-average efficiency. There are still targeted opportunities to reduce friction — particularly around permit cycle time and field communication — that can recover additional dollars per home.`;
+      barColor = '#4DD689';
+    } else if (finalScore >= 40) {
+      verdictTitle = 'Moderate Friction';
+      verdictBody = `<strong>${company}</strong> has measurable inefficiencies across plan production and field operations. These pain points are compounding across every home started — Higharc Lot-Specific Plans typically address the highest-impact areas within the first 90 days.`;
+      barColor = '#E8A838';
+    } else {
+      verdictTitle = 'High Friction';
+      verdictBody = `<strong>${company}</strong> is experiencing significant operational drag. Manual plan production, field clarification loops, and schedule slippage are each contributing real cost per home. The potential for improvement — and dollar recovery — is substantial.`;
+      barColor = '#D95F5F';
+    }
+
+    // ── RENDER RESULTS ──
+    document.getElementById('res_score').textContent = finalScore;
+    document.getElementById('res_verdict_title').textContent = verdictTitle;
+    document.getElementById('res_company_display').textContent = company + ' · ' + annualHomes + ' homes/yr';
+    document.getElementById('res_verdict_body').innerHTML = verdictBody;
+
+    const barEl = document.getElementById('res_bar');
+    barEl.style.background = barColor;
+    setTimeout(() => { barEl.style.width = finalScore + '%'; }, 100);
+
+    // Sub-scores
+    const subScores = [
+      { label: 'Plan Production (Hours)', score: s_drafting },
+      { label: 'Plan Production (Cycle Days)', score: s_draftDays },
+      { label: 'Plan Complexity & Printing', score: s_printing },
+      { label: 'Permit Cycle', score: s_permit },
+      { label: 'CM Return Trips', score: s_trips },
+      { label: 'Construction Slippage', score: s_slippage },
+      { label: 'Construction Errors', score: s_errors },
+    ];
+
+    let subHtml = '';
+    subScores.forEach(ss => {
+      const pct = Math.round(ss.score);
+      const color = pct >= 65 ? '#4DD689' : (pct >= 40 ? '#E8A838' : '#D95F5F');
+      subHtml += `
+        <div class="sub-score-row">
+          <div class="sub-score-label">${ss.label}</div>
+          <div class="sub-score-bar-wrap">
+            <div class="sub-score-bar" style="width:${pct}%; background:${color};"></div>
+          </div>
+          <div class="sub-score-pct" style="color:${color}">${pct}</div>
+        </div>`;
+    });
+    document.getElementById('sub_scores_body').innerHTML = subHtml;
+
+    // Savings table
+    const rows = [
+      { cat: 'Drafting Capacity', current: `${draftHours} hrs/home at ${fmt(cmRate)}/hr`, savings: savDraftCap },
+      { cat: 'Drafting Cycle Reduction', current: `${draftDays}-day cycle at ${fmt(carryCost)}/day carry`, savings: savDraftCycle },
+      { cat: 'Permit Cycle Reduction', current: `${permitDays}-day permit cycle at ${fmt(carryCost)}/day`, savings: savPermit },
+      { cat: 'Printing Costs', current: `${planPages} pages × ${printSets} sets @ ${fmt(printCost)}/pg`, savings: savPrinting },
+      { cat: 'CM Return Trips', current: `${returnTrips} trips × ${tripHours} hr @ ${fmt(cmRate)}/hr`, savings: savTrips },
+      { cat: 'Construction Slippage', current: `${slippage} days slippage @ ${fmt(slippageRate)}/day`, savings: savSlippage },
+      { cat: 'Foundation / Construction Errors', current: `${foundErrors} per 10 homes @ ${fmt(errorCost)}/error`, savings: savErrors },
+    ];
+
+    let tableHtml = '';
+    rows.forEach(r => {
+      const cls = r.savings === 0 ? 'zero' : '';
+      tableHtml += `
+        <tr>
+          <td class="td-category">${r.cat}</td>
+          <td class="td-current">${r.current}</td>
+          <td class="td-savings ${cls}">${r.savings > 0 ? fmt(r.savings) : '—'}</td>
+        </tr>`;
+    });
+    document.getElementById('savings_tbody').innerHTML = tableHtml;
+    document.getElementById('res_total_savings').textContent = fmt(totalPerHome);
+    document.getElementById('res_annual_impact').textContent = fmt(annualImpact);
+    document.getElementById('res_annual_note').textContent =
+      `Based on ${fmtNum(annualHomes)} homes per year. Figures are conservative estimates based on typical homebuilder benchmarks.`;
+
+    // ── SHOW RESULTS ──
+    const resultsEl = document.getElementById('results');
+    resultsEl.classList.add('visible');
+    setTimeout(() => {
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function resetForm() {
+    document.getElementById('results').classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function downloadReport() {
+    // ── Collect all 17 raw inputs ──
+    const company       = getStr('q_company') || 'Your Company';
+    const annualHomes   = getVal('q_annual_homes', 200);
+    const carryCost     = getVal('q_carry_cost', 20);
+    const cmRate        = getVal('q_cm_rate', 50);
+    const planTypes     = getVal('q_plan_types', 10);
+    const draftHours    = getVal('q_draft_hours', 4);
+    const draftDays     = getVal('q_draft_days', 10);
+    const planMethod    = getStr('q_plan_method');
+    const planPages     = getVal('q_plan_pages', 13);
+    const printSets     = getVal('q_print_sets', 6);
+    const printCost     = getVal('q_print_cost', 1.50);
+    const permitDays    = getVal('q_permit_days', 20);
+    const resubmit      = getVal('q_resubmissions', 1);
+    const returnTrips   = getVal('q_return_trips', 10);
+    const tripHours     = getVal('q_trip_hours', 1);
+    const redlineMethod = getStr('q_redline_method');
+    const slippage      = getVal('q_slippage', 5);
+    const failedInsp    = getVal('q_failed_inspect', 2);
+    const foundErrors   = getVal('q_found_errors', 2);
+    const errorCost     = getVal('q_error_cost', 5000);
+
+    const planMethodLabels = {
+      manual: 'Fully manual (CAD from scratch)',
+      semi: 'Semi-manual (base template + manual edits)',
+      mostly_auto: 'Mostly automated (some manual adjustments)',
+      auto: 'Fully automated',
+      '': 'Not specified'
+    };
+    const redlineLabels = {
+      email: 'Email threads with markups',
+      paper: 'Paper redlines on printed sets',
+      mixed: 'Mix of email and paper',
+      digital: 'Digital collaboration tool (Bluebeam, etc.)',
+      realtime: 'Real-time cloud-based platform',
+      '': 'Not specified'
+    };
+
+    // ── Collect results ──
+    const score       = document.getElementById('res_score').textContent;
+    const verdict     = document.getElementById('res_verdict_title').textContent;
+    const bodyHTML    = document.getElementById('res_verdict_body').innerHTML;
+    const subHTML     = document.getElementById('sub_scores_body').innerHTML;
+    const savingsHTML = document.getElementById('savings_tbody').innerHTML;
+    const totalSav    = document.getElementById('res_total_savings').textContent;
+    const annualImp   = document.getElementById('res_annual_impact').textContent;
+    const annualNote  = document.getElementById('res_annual_note').textContent;
+    const barWidth    = document.getElementById('res_bar').style.width;
+    const barColor    = document.getElementById('res_bar').style.background;
+
+    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const inputs = [
+      // Section 00 — Company Profile (5 inputs)
+      { section: 'Company Profile', label: 'Builder / Company Name',        value: company },
+      { section: 'Company Profile', label: 'Annual Homes Closed',           value: annualHomes + ' homes/yr' },
+      { section: 'Company Profile', label: 'Daily Land Carry Cost',         value: '$' + carryCost + '/day per home' },
+      { section: 'Company Profile', label: 'Construction Manager Hourly Rate', value: '$' + cmRate + '/hr' },
+      { section: 'Company Profile', label: 'Number of Plan Types / Models', value: planTypes + ' plans' },
+      // Section 01 — Plan Production (3 inputs)
+      { section: 'Plan Production', label: 'Hours to Produce One Lot-Specific Plan Set', value: draftHours + ' hrs' },
+      { section: 'Plan Production', label: 'Days from Plan Request to Permit-Ready',     value: draftDays + ' days' },
+      { section: 'Plan Production', label: 'How Plans Are Currently Produced',           value: planMethodLabels[planMethod] || planMethod },
+      // Section 02 — Plan Complexity & Printing (3 inputs)
+      { section: 'Plan Complexity & Printing', label: 'Pages per Lot-Specific Plan Set', value: planPages + ' pages' },
+      { section: 'Plan Complexity & Printing', label: 'Plan Sets Printed per Home',      value: printSets + ' sets' },
+      { section: 'Plan Complexity & Printing', label: 'Cost per Printed Page',           value: '$' + printCost.toFixed(2) + '/page' },
+      // Section 03 — Permit Cycle (2 inputs)
+      { section: 'Permit Cycle', label: 'Current Permit Review Cycle Time',            value: permitDays + ' days' },
+      { section: 'Permit Cycle', label: 'Plan-Related Permit Resubmissions per Home',  value: resubmit + ' avg' },
+      // Section 04 — Field Communication (3 inputs)
+      { section: 'Field Communication', label: 'CM Return Trips per Home (Plan-Related)', value: returnTrips + ' trips' },
+      { section: 'Field Communication', label: 'Hours per Clarification Trip',            value: tripHours + ' hrs' },
+      { section: 'Field Communication', label: 'How Plan Redlines Are Managed Today',     value: redlineLabels[redlineMethod] || redlineMethod },
+      // Section 05 — Construction Quality (4 inputs)
+      { section: 'Construction Quality & Schedule', label: 'Construction Schedule Slippage per Home',      value: slippage + ' days' },
+      { section: 'Construction Quality & Schedule', label: 'Failed Inspections per 10 Homes',              value: failedInsp + ' per 10 homes' },
+      { section: 'Construction Quality & Schedule', label: 'Foundation / Structural Errors per 10 Homes',  value: foundErrors + ' per 10 homes' },
+      { section: 'Construction Quality & Schedule', label: 'Average Cost per Construction Error',          value: '$' + Number(errorCost).toLocaleString() },
+    ];
+
+    // Group inputs by section
+    const sections = {};
+    inputs.forEach(i => {
+      if (!sections[i.section]) sections[i.section] = [];
+      sections[i.section].push(i);
+    });
+
+    let inputsHTML = '';
+    Object.entries(sections).forEach(([sec, items]) => {
+      inputsHTML += `<div class="input-section">
+        <div class="input-section-title">${sec}</div>
+        <table class="input-table">`;
+      items.forEach(item => {
+        inputsHTML += `<tr>
+          <td class="input-label">${item.label}</td>
+          <td class="input-value">${item.value}</td>
+        </tr>`;
+      });
+      inputsHTML += `</table></div>`;
+    });
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Ops Score Report — ${company}</title>
+  <style>
+    @page { size: letter; margin: 0; }
+    :root {
+      --green: #4DD689; --dirt-strong: #222222; --dirt: #362F2F;
+      --dirt-light: #736968; --gray: #989697; --gray-light: #F2F1F1; --white: #FFFFFF;
+      --font: 'Inter','Helvetica Neue',Arial,sans-serif;
+      --mono: 'IBM Plex Mono','Courier New',monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--white); color: var(--dirt-strong); line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    /* ── HEADER ── */
+    .report-header { background: var(--dirt-strong); color: var(--white); padding: 32px 48px 28px; page-break-inside: avoid; }
+    .logo { font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em; color: var(--white); margin-bottom: 20px; }
+    .logo span { color: var(--green); font-weight: 700; }
+    .header-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+    .report-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .report-date { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--gray); margin-top: 6px; }
+
+    /* ── PAGE BODY ── */
+    main { max-width: 100%; padding: 28px 48px 48px; }
+
+    /* ── SCORE CARD ── */
+    .results-card { background: var(--dirt-strong); color: var(--white); padding: 28px 36px; margin-bottom: 20px; page-break-inside: avoid; }
+    .results-eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 16px; }
+    .score-display { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 14px; }
+    .score-number { font-family: var(--mono); font-size: 72px; font-weight: 700; line-height: 1; color: var(--green); letter-spacing: -0.03em; }
+    .score-label-top { font-size: 18px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+    .score-label-sub { font-size: 11px; color: var(--gray); font-family: var(--mono); }
+    .score-bar-wrap { width: 100%; background: rgba(255,255,255,0.15); height: 5px; margin-bottom: 6px; }
+    .score-bar-fill { height: 5px; }
+    .score-bar-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9px; color: var(--gray); letter-spacing: 0.06em; }
+    .score-verdict { background: rgba(255,255,255,0.07); border-left: 3px solid var(--green); padding: 12px 16px; margin-top: 16px; font-size: 13px; line-height: 1.6; color: #D8D7D7; }
+    .score-verdict strong { color: var(--white); }
+
+    /* ── SECTION CARDS ── */
+    .section-card { background: var(--white); border: 1px solid #E8E7E7; margin-bottom: 16px; page-break-inside: avoid; }
+    .section-hdr { background: var(--gray-light); padding: 12px 24px; border-bottom: 1px solid #E0DFDF; }
+    .section-hdr-eyebrow { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dirt-light); margin-bottom: 3px; }
+    .section-hdr h3 { font-size: 15px; font-weight: 700; }
+
+    /* ── SUB-SCORE ROWS ── */
+    .sub-score-row { display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-bottom: 1px solid #F4F3F3; }
+    .sub-score-row:last-child { border-bottom: none; }
+    .sub-score-label { flex: 1; font-size: 12px; font-weight: 600; }
+    .sub-score-bar-wrap { flex: 2; background: #EFEFEF; height: 5px; }
+    .sub-score-bar { height: 5px; }
+    .sub-score-pct { font-family: var(--mono); font-size: 12px; font-weight: 700; width: 36px; text-align: right; }
+
+    /* ── SAVINGS TABLE ── */
+    table { width: 100%; border-collapse: collapse; }
+    th { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dirt-light); padding: 10px 24px; text-align: left; background: var(--gray-light); border-bottom: 1px solid #E0DFDF; }
+    td { padding: 11px 24px; font-size: 12px; border-bottom: 1px solid #F4F3F3; vertical-align: top; }
+    .td-category { font-weight: 600; color: var(--dirt-strong); }
+    .td-current { color: var(--dirt-light); font-family: var(--mono); font-size: 11px; }
+    .td-savings { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--green); text-align: right; }
+    .td-savings.zero { color: var(--gray); }
+    .total-row td { background: var(--dirt-strong) !important; color: var(--white); border-bottom: none; font-weight: 700; }
+    .total-row .td-category { color: var(--white); font-size: 13px; }
+    .total-row .td-savings { font-size: 15px; color: var(--green); }
+    .annual-callout { background: var(--green); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .annual-callout-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(0,0,0,0.6); margin-bottom: 3px; }
+    .annual-callout-value { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--dirt-strong); letter-spacing: -0.02em; }
+    .annual-callout-note { font-size: 11px; color: rgba(0,0,0,0.65); max-width: 280px; line-height: 1.4; }
+
+    /* ── INPUTS TABLE ── */
+    .page-break { page-break-before: always; }
+    .inputs-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); margin-bottom: 16px; padding-top: 8px; }
+    .input-section { margin-bottom: 16px; border: 1px solid #E8E7E7; page-break-inside: avoid; }
+    .input-section-title { background: var(--dirt-strong); color: var(--white); font-size: 11px; font-weight: 700; padding: 8px 20px; letter-spacing: 0.02em; }
+    .input-table { width: 100%; border-collapse: collapse; }
+    .input-table tr:nth-child(even) td { background: #FAFAFA; }
+    .input-label { padding: 9px 20px; font-size: 12px; color: var(--dirt-light); width: 60%; border-bottom: 1px solid #F2F1F1; }
+    .input-value { padding: 9px 20px; font-size: 12px; font-weight: 600; font-family: var(--mono); color: var(--dirt-strong); border-bottom: 1px solid #F2F1F1; text-align: right; }
+
+    /* ── FOOTER ── */
+    .report-footer { background: var(--dirt); padding: 16px 48px; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10px; color: var(--gray); letter-spacing: 0.05em; }
+    .report-footer .footer-logo { color: var(--white); }
+    .report-footer .footer-logo span { color: var(--green); font-weight: 700; }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; }
+      .no-print { display: none !important; }
+      .results-card, .section-card, .input-section { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="report-header">
+  <div class="logo">higharc<span>.</span></div>
+  <div class="header-eyebrow">Field Ops Score Report</div>
+  <h1>${company}</h1>
+  <div class="report-date">Generated ${dateStr} &nbsp;·&nbsp; ${annualHomes} homes/yr</div>
+</div>
+
+<main>
+
+  <!-- Score card -->
+  <div class="results-card">
+    <div class="results-eyebrow">Your Field Ops Score</div>
+    <div class="score-display">
+      <div class="score-number">${score}</div>
+      <div>
+        <div class="score-label-top">${verdict}</div>
+        <div class="score-label-sub">${company}</div>
+      </div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-fill" style="width:${barWidth}; background:${barColor};"></div>
+    </div>
+    <div class="score-bar-labels">
+      <span>0 · High friction</span><span>50</span><span>100 · Optimized</span>
+    </div>
+    <div class="score-verdict">${bodyHTML}</div>
+  </div>
+
+  <!-- Sub-scores -->
+  <div class="section-card">
+    <div class="section-hdr">
+      <div class="section-hdr-eyebrow">Score Breakdown</div>
+      <h3>Performance by Category</h3>
+    </div>
+    ${subHTML}
+  </div>
+
+  <!-- Savings table -->
+  <div class="section-card">
+    <div class="section-hdr">
+      <div class="section-hdr-eyebrow">Estimated Opportunity</div>
+      <h3>Potential Savings per Home</h3>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:36%">Category</th>
+        <th style="width:40%">Your Current State</th>
+        <th style="width:24%; text-align:right">Savings / Home</th>
+      </tr></thead>
+      <tbody>${savingsHTML}</tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td class="td-category">Estimated Total Per Home</td>
+          <td></td>
+          <td class="td-savings">${totalSav}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="annual-callout">
+      <div>
+        <div class="annual-callout-label">Estimated Annual Operational Impact</div>
+        <div class="annual-callout-value">${annualImp}</div>
+      </div>
+      <div class="annual-callout-note">${annualNote}</div>
+    </div>
+  </div>
+
+  <!-- Page 2: All 17 inputs -->
+  <div class="page-break"></div>
+  <div class="inputs-title">Survey Inputs — All 17 Data Fields</div>
+  ${inputsHTML}
+
+</main>
+
+<div class="report-footer">
+  <div class="footer-logo">higharc<span>.</span></div>
+  <div>Field Ops Score Benchmark Survey · © 2025 Higharc. All rights reserved.</div>
+</div>
+
+<script>
+  // Auto-trigger print dialog so user can Save as PDF
+  window.onload = function() { window.print(); };
+<\/script>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const url  = URL.createObjectURL(blob);
+    const win  = window.open(url, '_blank');
+    if (!win) {
+      // Fallback: download as HTML if popup blocked
+      const a = document.createElement('a');
+      const safeName = company.replace(/[^a-z0-9]/gi, '-').toLowerCase().replace(/-+/g, '-').replace(/^-|-$/g, '');
+      a.href = url;
+      a.download = `higharc-field-ops-score-${safeName}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+</script>
+
+</body>
+</html>
